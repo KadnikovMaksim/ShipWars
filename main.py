@@ -1,78 +1,101 @@
-from os import remove
 from string import ascii_uppercase
 from random import randint
+from copy import deepcopy
 
 letters = ascii_uppercase[:10]
-last_inp_pl = []
-last_inp_bt = []
 
+last_inp = [] #хранятся клетки только для одного ввода пользователя/бота, после ввода очищается
 
-def ret_cur(lst): # возвращает cur в виде [x, y] в списке lst, x, y = [0, 9]
+def check_input():
     while True:
-        a = list(input())
-        if len(a) == 2:
-            if a[0] in letters and a[1].isdigit() and int(a[1]) in range(1, 10):
-                if [int(a[1]) - 1, letters.find(a[0])] not in last_inp_pl:
-                    if lst[int(a[1]) - 1][letters.find(a[0])] != 5:
-                        last_inp_pl.append([int(a[1]) - 1, letters.find(a[0])])
-                        return [int(a[1]) - 1, letters.find(a[0])]
-                    else:
-                        print('Так ставить нельзя!')
-
-                else:
-                    print('Эта клетка уже использована!')
+        a = list(input()) # A1 -> ['A', 1]
+        if len(a) == 2 and a[0] in letters and a[1].isdigit() and int(a[1]) in range(1, 10):
+            coord = [int(a[1]) - 1, letters.find(a[0])]
+            if coord not in last_inp:
+                return coord
             else:
-                print('НЕПРАВИЛЬНЫЙ ВВОД!!!')
+                print('Эта клетка уже использована!')
 
-        elif len(a) == 3 and a[0] in letters and ''.join(a[1:]) == '10':
-            if [9, letters.find(a[0])] not in last_inp_pl:
-                if lst[9][letters.find(a[0])] != 5:
-                    last_inp_pl.append([9, letters.find(a[0])])
-                    return [9, letters.find(a[0])]
-                else:
-                    print('Так ставить нельзя!')
+        elif len(a) == 3 and a[0] in letters and ''.join(a[1:]) == '10':#чтобы не ломалось на A10
+            coord = [9, letters.find(a[0])]
+            if coord not in last_inp:
+                return coord
             else:
                 print('Эта клетка уже использована!')
 
         else:
             print('НЕПРАВИЛЬНЫЙ ВВОД!!!')
 
-def shot(lst_bot): #возвращает 0 если мимо и 1 если попал и коорд [x, y]
-    while True:
-        a = list(input())
-        if len(a) == 2:
-            if a[0] in letters and a[1].isdigit() and int(a[1]) in range(1, 10):
-                if [int(a[1]) - 1, letters.find(a[0])] not in last_inp_bt:
-                    if lst_bot[int(a[1]) - 1][letters.find(a[0])] not in (0, 5):
-                        print('Попал!!!')
-                        return [1, [int(a[1]) - 1, letters.find(a[0])]]
+def user_input():
+    lst = [[0] * 10 for _ in range(10)]
+    last_id = 0
+    for i in range(4, 0, -1):
+        if i == 4:
+            k = 1
+        if i == 3:
+            k = 2
+        if i == 2:
+            k = 3
+        if i == 1:
+            k = 4
 
-                    else:
-                        print('Мимо!')
-                        return [0, [int(a[1]) - 1, letters.find(a[0])]]
+        for n in range(k):
+            tmp = []
+            while True:
+                for _ in range(i):
 
+                    while True: # здесь цикл нужен чтобы проверить не занята ли клетка,
+                        # это не сделанно в check_inp потому что она должна быть универ для выстрела
+                        # и потому что check inp проверяет только ввод мы не передаем ей список клеток
+                        cur = check_input()
+                        if lst[cur[0]][cur[1]] != 23:
+                            break
+                        else:
+                            print('Так ставить не по правилам!')
+
+                    last_inp.append([cur[0], cur[1]])  # добавляем в last inp
+
+                    last_id += 1 #чтобы у каждого был уник номер
+
+                    lst[cur[0]][cur[1]] = last_id
+                    tmp.append(cur)
+                    gen_pole(lst)
+
+                if checker(tmp):
+                    blocker(tmp, lst)
+                    gen_pole(lst)
+                    break
                 else:
-                    print('Вы уже стреляли в эту клетку!')
-            else:
-                print('НЕПРАВИЛЬНЫЙ ВВОД!!!')
-
-        elif len(a) == 3 and a[0] in letters and ''.join(a[1:]) == '10':
-            if [9, letters.find(a[0])] not in last_inp_bt:
-                if lst_bot[9][letters.find(a[0])] not in (0, 5):
-                    print('Попал!!!')
-                    return [1, [9, letters.find(a[0])]]
-
-                else:
-                    print('Мимо!')
-                    return [0, [9, letters.find(a[0])]]
-
-            else:
-                print('Вы уже стреляли в эту клетку!')
-
-        else:
-            print('НЕПРАВИЛЬНЫЙ ВВОД!!!')
+                    last_id -= i
+                    for x in tmp: # в tmp хранится временный состав кораблей, который потом передается в checker()
+                        last_inp.remove([x[0], x[1]])
+                        lst[x[0]][x[1]] = 0 #удаляем неудачные клетки с поля
+                    tmp.clear()#очищаем tmp чтобы поставить корабль заново
+                    print('Вы ставите корабль не по правилам!')
+    return lst
 
 
+
+
+#Идея: списки отдельных коорд сортируются,
+# далее мы по ним проходимся и смотрим что все лежат в одном напр и без разрывов
+def checker(tmp):#[x, y]
+    x = []
+    y = []
+    for i in range(len(tmp)):
+        x.append(tmp[i][0])
+        y.append(tmp[i][1])
+
+    x.sort()
+    y.sort()
+
+    if len(set(y)) == 1 and all(a == b - 1 for a, b in zip(x, x[1:])):
+        return True
+
+    if len(set(x)) == 1 and all(a == b - 1 for a, b in zip(y, y[1:])):
+        return True
+
+    return False
 
 
 
@@ -86,70 +109,66 @@ def gen_pole(lst):
             print(i+1, end='  ')
 
         for j in lst[i]:
-            if j == 67:
-                print('🟩', end='  ')
-            if j == 52:
-                print('❌', end='  ')
-            if j == 23:
+            if j == -1:
                 print('💦', end='  ')
-            if j == 11:
+            if j == 99:
                 print('💥', end='  ')
 
             if j == 0:
                 print('🌫️', end='  ')
-            if j == 5:
+            if j == 23:
                 print('❌', end='  ')
-            if j == 4:
+
+            if j in range(1, 4 + 1):
                 print('🟦', end='  ')
-            if j == 3:
+            if j in range(5, 10 + 1):
                 print('🟩', end='  ')
-            if j == 2:
+            if j in range(11, 16 + 1):
                 print('🟨', end='  ')
-            if j == 1:
+            if j in range(17, 20 + 1):
                 print('🟧', end='  ')
         print()
 
 
 
 
-def checker(s_i):
-    b = s_i[0]
-    if all(x[0] == b[0] for x in s_i) or all(x[1] == b[1] for x in s_i):
-        return True
-    else:
-        return False
 
-def painter(s_i, lst):
+
+
+#занятая клетка - леброн 23
+def blocker(s_i, lst): #принимает список кораблей,
+    # которые нужно выставить и поле на котором их нужно выставить
     for x in s_i:
         if (x[0] + 1) in range(10) and lst[x[0] + 1][x[1]] == 0:
-            lst[x[0] + 1][x[1]] = 5
+            lst[x[0] + 1][x[1]] = 23
         if (x[1] + 1) in range(10) and lst[x[0]][x[1] + 1] == 0:
-            lst[x[0]][x[1] + 1] = 5
+            lst[x[0]][x[1] + 1] = 23
         if (x[0] - 1) in range(10) and lst[x[0] - 1][x[1]] == 0:
-            lst[x[0] - 1][x[1]] = 5
+            lst[x[0] - 1][x[1]] = 23
         if (x[1] - 1) in range(10) and lst[x[0]][x[1] - 1] == 0:
-            lst[x[0]][x[1] - 1] = 5
+            lst[x[0]][x[1] - 1] = 23
 
         if (x[0] - 1) in range(10) and (x[1] - 1) in range(10) and lst[x[0] - 1][x[1] - 1] == 0:
-            lst[x[0] - 1][x[1] - 1] = 5
+            lst[x[0] - 1][x[1] - 1] = 23
 
         if (x[0] - 1) in range(10) and (x[1] + 1) in range(10) and lst[x[0] - 1][x[1] + 1] == 0:
-            lst[x[0] - 1][x[1] + 1] = 5
+            lst[x[0] - 1][x[1] + 1] = 23
 
         if (x[0] + 1) in range(10) and (x[1] - 1) in range(10) and lst[x[0] + 1][x[1] - 1] == 0:
-            lst[x[0] + 1][x[1] - 1] = 5
+            lst[x[0] + 1][x[1] - 1] = 23
 
         if (x[0] + 1) in range(10) and (x[1] + 1) in range(10) and lst[x[0] + 1][x[1] + 1] == 0:
-            lst[x[0] + 1][x[1] + 1] = 5
+            lst[x[0] + 1][x[1] + 1] = 23
 
 
-
+# НЕ трогать норм пашет
 def bot_gen():
     # внешний цикл чтобы если корабль вдруг не поставится,
     # то попробовать еще раз поставить все заново
     while True:
         f = 0
         lst_bot = [[0] * 10 for _ in range(10)]
+        last_id = 0
         for i in range(4, 0, -1):
             if i == 4: k = 1
             if i == 3: k = 2
@@ -165,8 +184,9 @@ def bot_gen():
                         tmp = [[x, r_col] for x in range(r_row, r_row + i)]
                         if checker(tmp) and all(lst_bot[x[0]][x[1]] == 0 for x in tmp):
                             for x in tmp:
-                                lst_bot[x[0]][x[1]] = i
-                            painter(tmp, lst_bot)
+                                last_id += 1
+                                lst_bot[x[0]][x[1]] = last_id
+                            blocker(tmp, lst_bot)
                             f = 1
                             break
 
@@ -177,8 +197,9 @@ def bot_gen():
                         tmp = [[r_row, x] for x in range(r_col, r_col + i)]
                         if checker(tmp) and all(lst_bot[x[0]][x[1]] == 0 for x in tmp):
                             for x in tmp:
-                                lst_bot[x[0]][x[1]] = i
-                            painter(tmp, lst_bot)
+                                last_id += 1
+                                lst_bot[x[0]][x[1]] = last_id
+                            blocker(tmp, lst_bot)
                             f = 1
                             break
                 if f == 0:
@@ -193,157 +214,67 @@ def bot_gen():
     print('Бот расставил свои корабли!')
     return lst_bot
 
-def bot_visterl(bot_shots, lst_pl, pole): #передаем список который создал пользователь
-    if bot_shots:
-        for x in bot_shots:
-            if x[0] == 1:
-                dr = randint(1, 4)
-                if dr == 1:
-                    sht = [x[1][0] - 1, x[1][1]]
-                    if lst_pl[sht[0]][sht[1]] not in (0, 5):
-                        bot_shots.append([1, sht])
-                        pole[sht[0]][sht[1]] = 11  # кайри
-                        return [1, sht]
-
-                    else:
-                        bot_shots.append([0, sht])
-                        pole[sht[0]][sht[1]] = 23 #леброн
-                        return [0, sht]
-
-                if dr == 2:
-                    sht = [x[1][0], x[1][1] - 1]
-                    if lst_pl[sht[0]][sht[1]] not in (0, 5):  # бот ищет в списке своих попаданий последнее и по кресту обходит его, по кресту потому что в соседних клетках нельзя ставить корабли
-                        bot_shots.append([1, sht])
-                        pole[sht[0]][sht[1]] = 11  # кайри
-                        return [1, sht]
-
-                    else:
-                        bot_shots.append([0, sht])
-                        pole[sht[0]][sht[1]] = 23  # леброн
-                        return [0, sht]
-                if dr == 3:
-                    sht = [x[1][0], x[1][1] + 1]
-                    if lst_pl[sht[0]][sht[1]] not in (0, 5):
-                        bot_shots.append([1, sht])
-                        pole[sht[0]][sht[1]] = 11  # кайри
-                        return [1, sht]
-                    else:
-                        bot_shots.append([0, sht])
-                        pole[sht[0]][sht[1]] = 23  # леброн
-                        return [0, sht]
-                if dr == 4:
-                    sht = [x[1][0] + 1, x[1][1]]
-                    if lst_pl[sht[0]][sht[1]] not in (0, 5):
-                        bot_shots.append([1, sht])
-                        pole[sht[0]][sht[1]] = 11  # кайри
-                        return [1, sht]
-                    else:
-                        bot_shots.append([0, sht])
-                        pole[sht[0]][sht[1]] = 23  # леброн
-                        return [0, sht]
-            bot_shots.remove(x)
-        else:
-            while True:
-                sht = [randint(0, 9), randint(0, 9)]
-                if all(x[1] != sht for x in bot_shots):
-                    break
-            if lst_pl[sht[0]][sht[1]] not in (0, 5):
-                bot_shots.append([1, sht])
-                pole[sht[0]][sht[1]] = 11  # кайри
-                return [1, sht]
-            else:
-                bot_shots.append([0, sht])
-                pole[sht[0]][sht[1]] = 23  #леброн
-                return [0, sht]
-
-    else:
-        while True:
-            sht = [randint(0, 9), randint(0, 9)]
-            if all(x[1] != sht for x in bot_shots):
-                break
-        if lst_pl[sht[0]][sht[1]] not in (0, 5):
-            bot_shots.append([1, sht])
-            pole[sht[0]][sht[1]] = 11  # кайри
-            return [1, sht]
-        else:
-            bot_shots.append([0, sht])
-            pole[sht[0]][sht[1]] = 23  # леброн
-            return [0, sht]
-
 
 
 def main():
-    lst_pl = [[0] * 10 for _ in range(10)]
-    print('Игра морской бой')
-    gen_pole(lst_pl)
-    print('Чтобы расставить корабли введите в консоль значения вида A1')
+    lst_pl = user_input()
+    ships = deepcopy(last_inp)  # корабли игрока
+    last_inp.clear()  # так как он используется в обоих ф-ях
+    lst_bt = bot_gen()
 
-    # ввод данных
-    for i in range(4, 0, -1):
-        if i == 4: k = 1
-        if i == 3: k = 2
-        if i == 2: k = 3
-        if i == 1: k = 4
-        for n in range(k):
-            tmp = []
-            while True:
-                for _ in range(i):
-                    cur = ret_cur(lst_pl)
-                    lst_pl[cur[0]][cur[1]] = i
-                    tmp.append(cur)
-                    gen_pole(lst_pl)
+    print('Выберите сложность бота (1-5)')
 
-                if checker(tmp):
-                    painter(tmp, lst_pl)
-                    gen_pole(lst_pl)
-                    break
-                else:
-                    for x in tmp:
-                        lst_pl[x[0]][x[1]] = 0
-                        last_inp_pl.remove([x[0], x[1]])
-                    tmp.clear()
+    while (strong := int(input())) not in range(1, 6):
+        print('НЕВЕРНЫЙ ВВОД!!!')
 
-                    print('Вы ставите корабль не по правилам!')
-    #механизм игры
-    lst_bot = bot_gen()
-    pole_dlya_shota = [[0] * 10 for _ in range(10)]
-    print('Начало игры!')
+    # списки для отрисовки досок
+    pole_pl = [[0] * 10 for _ in range(10)]
+    pole_bt = deepcopy(lst_pl)
 
-    cnt_pl = 0 #счет игрока
-    cnt_bt = 0# счет бота
-    bot_shots = [] #куда бот стрелял
-    pole = [[0] * 10 for _ in range(10)] # поле которое видит пользователь когда в него стреляет бот
 
-    while True:
-        if cnt_pl == 20:
-            print('Выиграл игрок')
-            break
+    cnt_pl = 0
+    cnt_bt = 0
+    while cnt_bt < 20 or cnt_pl < 20:
+
+        shot_pl = check_input()#выстрел пользователя
+
+        if lst_bt[shot_pl[0]][shot_pl[1]] not in (0, 23):
+            pole_pl[shot_pl[0]][shot_pl[1]] = 99
+            cnt_pl += 1
+            print('Вы попали!')
+        else:
+            pole_pl[shot_pl[0]][shot_pl[1]] = -1
+            print('Вы промахнулись')
+
+        msrnt = randint(1, strong % 5 + 2)  # miss or not
+        rnd_sh = randint(0, len(ships) - 1)
+        if msrnt == 1:
+            pole_bt[ships[rnd_sh][0]][ships[rnd_sh][1]] = 99
+            ships.pop(rnd_sh)  # удаляем чтобы еще раз не стрелять
+            cnt_bt += 1
+            print('Бот попал!')
+        else:
+            pole_bt[ships[rnd_sh][0]][ships[rnd_sh][1]] = -1
+            print('Бот промазал!')
+
+        print('''Показать доски?
+        1. Да
+        2. Нет''')
+        while (ans := int(input())) not in range(1, 2):
+            print('НЕВЕРНЫЙ ВВОД!!!')
+
+        if ans == 1:
+            print('Ваша доска:')
+            gen_pole(pole_pl)
+            print('Доска бота:')
+            gen_pole(pole_bt)
+
 
         if cnt_bt == 20:
-            print('Выиграл бот')
-            break
+            print('победил бот')
+        if cnt_pl == 20:
+            print('победил игрок')
 
-        print('Выстрелите!')
-        sh = shot(lst_bot)
-
-
-        if sh[0] == 1:
-            pole_dlya_shota[sh[1][0]][sh[1][1]] = 67
-            print('вы попали')
-            cnt_pl += 10
-        elif sh[0] == 0:
-            print('вы промазали')
-            pole_dlya_shota[sh[1][0]][sh[1][1]] = 52
-
-        gen_pole(pole_dlya_shota)
-
-        out = bot_visterl(bot_shots, lst_pl, pole)
-        if out[0] == 1:
-            print('бот попал')
-            cnt_bt += 1
-        else:
-            print('бот промазал')
-        gen_pole(pole)
 
 
 
