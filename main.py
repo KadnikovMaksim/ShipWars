@@ -118,10 +118,10 @@ def gen_pole(lst):
             if j == 0:
                 print('🌊', end='  ')
             if j == 23:
-                print('🌊', end='  ')
+                print('❌', end='  ')
 
             if j in range(1, 4 + 1):
-                print('🟦', end='  ')
+                print('🟪', end='  ')
             if j in range(5, 10 + 1):
                 print('🟩', end='  ')
             if j in range(11, 16 + 1):
@@ -248,6 +248,7 @@ def main():
 
     last_inp.clear()  # так как он используется в обоих ф-ях
     lst_bt = bot_gen()
+    print(lst_bt)
 
 
     print('Выберите сложность бота (1-5)')
@@ -264,17 +265,51 @@ def main():
     pole_bt = deepcopy(lst_pl)
 
 
+
     cnt_pl = 0
     cnt_bt = 0
-    while cnt_bt < 20 or cnt_pl < 20:
+    while cnt_bt < 20 and cnt_pl < 20:
         print('Выстрелите!')
         shot_pl = check_input()#выстрел пользователя
 
-
         if lst_bt[shot_pl[0]][shot_pl[1]] not in (0, 23):
+            print('Вы попали!')
             pole_pl[shot_pl[0]][shot_pl[1]] = 99
             cnt_pl += 1
-            print('Вы попали!')
+
+            nums = list(lst_bt[x[0]][x[1]] for x in last_inp)
+            if all(n in nums for n in (1, 2, 3, 4)):
+                print('Вы потопили четырёхпалубный линкор')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (1, 2, 3, 4)), pole_pl)
+            if all(n in nums for n in (5, 6, 7)):
+                print('Вы потопили трёхпалубный крейсер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (5, 6, 7)), pole_pl)
+            if all(n in nums for n in (8, 9, 10)):
+                print('Вы потопили трёхпалубный крейсер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (8, 9, 10)), pole_pl)
+            if all(n in nums for n in (11, 12)):
+                print('Вы потопили двухпалубный эсминец')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (11, 12)), pole_pl)
+            if all(n in nums for n in (13, 14)):
+                print('Вы потопили двухпалубный эсминец')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (13, 14)), pole_pl)
+            if all(n in nums for n in (15, 16)):
+                print('Вы потопили двухпалубный эсминец')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (15, 16)), pole_pl)
+            if 17 in nums:
+                print('Вы потопили однопалубный катер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 17), pole_pl)
+            if 18 in nums:
+                print('Вы потопили однопалубный катер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 18), pole_pl)
+            elif 19 in nums:
+                print('Вы потопили однопалубный катер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 19), pole_pl)
+            elif 20 in nums:
+                print('Вы потопили однопалубный катер')
+                blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 20), pole_pl)
+
+
         else:
             pole_pl[shot_pl[0]][shot_pl[1]] = -1
             print('Вы промахнулись')
@@ -293,6 +328,8 @@ def main():
         else:
             print('Бот промазал!')
 
+
+
         print('''Показать доски?
         1. Да
         2. Нет''')
@@ -307,7 +344,7 @@ def main():
         if int(ans) == 1:
             print('Доска бота (по которой выстреляете):')
             gen_pole(pole_pl)
-            print('Ваша доска (по ней стреляете вы):')
+            print('Ваша доска (по ней стреляет бот):')
             gen_pole(pole_bt)
 
         print(f'Счет бота: {cnt_bt}')
@@ -318,7 +355,6 @@ def main():
             print('победил бот')
         if cnt_pl == 20:
             print('победил игрок')
-
 
 main()
 
