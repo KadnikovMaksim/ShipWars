@@ -12,6 +12,7 @@ def check_input():
         if len(a) == 2 and a[0] in letters and a[1].isdigit() and int(a[1]) in range(1, 10):
             coord = [int(a[1]) - 1, letters.find(a[0])]
             if coord not in last_inp:
+                last_inp.append([coord[0], coord[1]])  # добавляем в last inp
                 return coord
             else:
                 print('Эта клетка уже использована!')
@@ -19,6 +20,7 @@ def check_input():
         elif len(a) == 3 and a[0] in letters and ''.join(a[1:]) == '10':#чтобы не ломалось на A10
             coord = [9, letters.find(a[0])]
             if coord not in last_inp:
+                last_inp.append([coord[0], coord[1]])  # перенес это сюда так как для проверки выстрела мы используем эту ф-иб и там можно было вводить одну клетку много раз и прибавлялся счет
                 return coord
             else:
                 print('Эта клетка уже использована!')
@@ -43,7 +45,7 @@ def user_input():
             tmp = []
             while True:
                 for _ in range(i):
-
+                    print('Введите клетку!')
                     while True: # здесь цикл нужен чтобы проверить не занята ли клетка,
                         # это не сделанно в check_inp потому что она должна быть универ для выстрела
                         # и потому что check inp проверяет только ввод мы не передаем ей список клеток
@@ -53,7 +55,6 @@ def user_input():
                         else:
                             print('Так ставить не по правилам!')
 
-                    last_inp.append([cur[0], cur[1]])  # добавляем в last inp
 
                     last_id += 1 #чтобы у каждого был уник номер
 
@@ -115,9 +116,9 @@ def gen_pole(lst):
                 print('💥', end='  ')
 
             if j == 0:
-                print('🌫️', end='  ')
+                print('🌊', end='  ')
             if j == 23:
-                print('❌', end='  ')
+                print('🌊', end='  ')
 
             if j in range(1, 4 + 1):
                 print('🟦', end='  ')
@@ -211,21 +212,52 @@ def bot_gen():
 
 
     #gen_pole(lst_bot)
-    print('Бот расставил свои корабли!')
     return lst_bot
 
 
 
+
 def main():
-    lst_pl = user_input()
-    ships = deepcopy(last_inp)  # корабли игрока
+    print('Морской бой ⚓️')
+
+    print('''Как вы хотите расставить свои корабли?
+    1. Вручную
+    2. Автоматически''')
+
+    while True:
+        ans = input()
+        if ans.isdigit() and int(ans) in (1, 2):
+            break
+        else:
+            print('НЕВЕРНЫЙ ВВОД!!!')
+
+
+    if int(ans) == 1:
+        lst_pl = user_input()
+
+        ships = deepcopy(last_inp)  # корабли игрока
+    else:
+        lst_pl = bot_gen()
+        ships = []
+        for x in range(len(lst_pl)):
+            for y in range(len(lst_pl[x])):
+                if lst_pl[x][y] not in (0, 23):
+                    ships.append([x, y])
+
+
+
     last_inp.clear()  # так как он используется в обоих ф-ях
     lst_bt = bot_gen()
 
+
     print('Выберите сложность бота (1-5)')
 
-    while (strong := int(input())) not in range(1, 6):
-        print('НЕВЕРНЫЙ ВВОД!!!')
+    while True:
+        strong = input()
+        if strong.isdigit() and int(strong) in range(1, 6):
+            break
+        else:
+            print('НЕВЕРНЫЙ ВВОД!!!')
 
     # списки для отрисовки досок
     pole_pl = [[0] * 10 for _ in range(10)]
@@ -235,8 +267,9 @@ def main():
     cnt_pl = 0
     cnt_bt = 0
     while cnt_bt < 20 or cnt_pl < 20:
-
+        print('Выстрелите!')
         shot_pl = check_input()#выстрел пользователя
+
 
         if lst_bt[shot_pl[0]][shot_pl[1]] not in (0, 23):
             pole_pl[shot_pl[0]][shot_pl[1]] = 99
@@ -246,28 +279,39 @@ def main():
             pole_pl[shot_pl[0]][shot_pl[1]] = -1
             print('Вы промахнулись')
 
-        msrnt = randint(1, strong % 5 + 2)  # miss or not
-        rnd_sh = randint(0, len(ships) - 1)
+        msrnt = randint(1, int(strong) % 5 + 2)  # miss or not
+        if len(ships) > 0:
+            rnd_sh = randint(0, len(ships) - 1)
+        else:
+            rnd_sh = 0
+
         if msrnt == 1:
             pole_bt[ships[rnd_sh][0]][ships[rnd_sh][1]] = 99
             ships.pop(rnd_sh)  # удаляем чтобы еще раз не стрелять
             cnt_bt += 1
             print('Бот попал!')
         else:
-            pole_bt[ships[rnd_sh][0]][ships[rnd_sh][1]] = -1
             print('Бот промазал!')
 
         print('''Показать доски?
         1. Да
         2. Нет''')
-        while (ans := int(input())) not in range(1, 2):
-            print('НЕВЕРНЫЙ ВВОД!!!')
 
-        if ans == 1:
-            print('Ваша доска:')
+        while True:
+            ans = input()
+            if ans.isdigit() and int(ans) in (1, 2):
+                break
+            else:
+                print('НЕВЕРНЫЙ ВВОД!!!')
+
+        if int(ans) == 1:
+            print('Доска бота (по которой выстреляете):')
             gen_pole(pole_pl)
-            print('Доска бота:')
+            print('Ваша доска (по ней стреляете вы):')
             gen_pole(pole_bt)
+
+        print(f'Счет бота: {cnt_bt}')
+        print(f'Счет игрока: {cnt_pl}')
 
 
         if cnt_bt == 20:
@@ -276,14 +320,6 @@ def main():
             print('победил игрок')
 
 
-
-
-
 main()
 
 
-# Флот каждого игрока состоит из 10 кораблей:
-# 1 четырёхпалубный линкор (4 клетки);
-# 2 трёхпалубных крейсера (по 3 клетки);
-# 3 двухпалубных эсминца (по 2 клетки);
-# 4 однопалубных катера (по 1 клетке).
