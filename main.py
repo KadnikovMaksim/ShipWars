@@ -60,11 +60,11 @@ def user_input():
 
                     lst[cur[0]][cur[1]] = last_id
                     tmp.append(cur)
-                    gen_pole(lst)
+                    gen_pole(lst, 0)
 
                 if checker(tmp):
                     blocker(tmp, lst)
-                    gen_pole(lst)
+                    gen_pole(lst, 0)
                     break
                 else:
                     last_id -= i
@@ -101,7 +101,7 @@ def checker(tmp):#[x, y]
 
 
 
-def gen_pole(lst):
+def gen_pole(lst, p):
     print(f'   {'   '.join(letters)}')
     for i in range(len(lst)):
         if i + 1 == 10:
@@ -117,8 +117,12 @@ def gen_pole(lst):
 
             if j == 0:
                 print('🌊', end='  ')
-            if j == 23:
-                print('❌', end='  ')
+            if p == 0:
+                if j == 23:
+                    print('❌', end='  ')
+            else:
+                if j == 23:
+                    print('🌊', end='  ')
 
             if j in range(1, 4 + 1):
                 print('🟪', end='  ')
@@ -377,9 +381,9 @@ def main():
 
         if int(ans) == 1:
             print('Доска бота (по которой выстреляете):')
-            gen_pole(pole_pl)
+            gen_pole(pole_pl, 0)
             print('Ваша доска (по ней стреляет бот):')
-            gen_pole(pole_bt)
+            gen_pole(pole_bt, 1)
 
         print(f'Счет бота: {cnt_bt}')
         print(f'Счет игрока: {cnt_pl}')
