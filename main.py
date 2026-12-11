@@ -264,50 +264,84 @@ def main():
     pole_pl = [[0] * 10 for _ in range(10)]
     pole_bt = deepcopy(lst_pl)
 
-
+    potop = []
 
     cnt_pl = 0
     cnt_bt = 0
     while cnt_bt < 20 and cnt_pl < 20:
         print('Выстрелите!')
         shot_pl = check_input()#выстрел пользователя
+        potop.append(shot_pl)
 
         if lst_bt[shot_pl[0]][shot_pl[1]] not in (0, 23):
-            print('Вы попали!')
             pole_pl[shot_pl[0]][shot_pl[1]] = 99
             cnt_pl += 1
 
-            nums = list(lst_bt[x[0]][x[1]] for x in last_inp)
+            nums = list(lst_bt[x[0]][x[1]] for x in potop)
+
             if all(n in nums for n in (1, 2, 3, 4)):
                 print('Вы потопили четырёхпалубный линкор')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (1, 2, 3, 4)), pole_pl)
-            if all(n in nums for n in (5, 6, 7)):
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (1, 2, 3, 4):
+                        potop.remove(x)
+
+            elif all(n in nums for n in (5, 6, 7)):
                 print('Вы потопили трёхпалубный крейсер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (5, 6, 7)), pole_pl)
-            if all(n in nums for n in (8, 9, 10)):
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (5, 6, 7):
+                        potop.remove(x)
+            elif all(n in nums for n in (8, 9, 10)):
                 print('Вы потопили трёхпалубный крейсер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (8, 9, 10)), pole_pl)
-            if all(n in nums for n in (11, 12)):
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (8, 9, 10):
+                        potop.remove(x)
+            elif all(n in nums for n in (11, 12)):
                 print('Вы потопили двухпалубный эсминец')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (11, 12)), pole_pl)
-            if all(n in nums for n in (13, 14)):
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (11, 12):
+                        potop.remove(x)
+            elif all(n in nums for n in (13, 14)):
                 print('Вы потопили двухпалубный эсминец')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (13, 14)), pole_pl)
-            if all(n in nums for n in (15, 16)):
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (13, 14):
+                        potop.remove(x)
+            elif all(n in nums for n in (15, 16)):
                 print('Вы потопили двухпалубный эсминец')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] in (15, 16)), pole_pl)
-            if 17 in nums:
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] in (15, 16):
+                        potop.remove(x)
+            elif 17 in nums:
                 print('Вы потопили однопалубный катер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 17), pole_pl)
-            if 18 in nums:
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] == 17:
+                        potop.remove(x)
+            elif 18 in nums:
                 print('Вы потопили однопалубный катер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 18), pole_pl)
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] == 18:
+                        potop.remove(x)
             elif 19 in nums:
                 print('Вы потопили однопалубный катер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 19), pole_pl)
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] == 19:
+                        potop.remove(x)
             elif 20 in nums:
                 print('Вы потопили однопалубный катер')
                 blocker(list(x for x in last_inp if lst_bt[x[0]][x[1]] == 20), pole_pl)
+                for x in potop:
+                    if lst_bt[x[0]][x[1]] == 20:
+                        potop.remove(x)
+            else:
+                print('Вы попали!')
 
 
         else:
